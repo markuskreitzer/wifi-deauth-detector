@@ -4,13 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "ejs": "^3.1.10",
     "express": "^4.17.1",
     "moment": "^2.29.1",
-    "mongodb": "^3.6.4"
+    "mongodb": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22.24.0"
   }
 }
