@@ -21,49 +21,30 @@ app.get('/', (req, res) => {
     res.render('index')
 })
 
-// process root url '/'
-app.get('/dashboard', function(req, res) {
+// Read stored events; handle database errors without leaving the request open.
+app.get('/dashboard', async (req, res, next) => {
+    const client = new MongoClient(dburl);
+    try {
+        await client.connect();
+        const attacks = await client.db(dbname).collection(collname)
+            .find().sort({ timestamp: -1 }).toArray();
 
-    // connect to DB
-    MongoClient.connect(dburl, function(err, client) {
-        if (!err) {
-
-            // Get db
-            const db = client.db(dbname);
-
-            // Get collection
-            const collection = db.collection(collname);
-
-
-            // Find all documents in the collection
-
-            collection.find().sort({ timestamp: -1 }).toArray(function(err, attacks) {
-                if (!err) {
-                    console.log("database connected!");
-                    res.locals.moment = moment;
-
-                    attacks.forEach(function(attack) {
-                        //console.log(attack.timestamp)
-                    });
-
-                    // render data to ejs
-                    res.render('dashboard', { 'attacks': attacks })
-                        //console.log(attacks)
-
-
-                } else {
-                    console.log("Error :" + err)
-                }
-
-            });
-
-            // close db client
-            client.close();
+        res.locals.moment = moment;
+        res.render('dashboard', { attacks });
+    } catch (error) {
+        next(error);
+    } finally {
+        try {
+            await client.close();
+        } catch (error) {
+            console.error('Could not close MongoDB connection:', error.message);
         }
-    });
+    }
 });
 
-// listen on port 3000
-app.listen(port, function() {
-    console.log(`App listening on port:${ port }`)
-});
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`App listening on port:${port}`);
+    });
+}
+module.exports = app;
